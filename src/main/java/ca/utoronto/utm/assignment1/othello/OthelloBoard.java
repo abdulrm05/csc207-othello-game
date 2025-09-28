@@ -56,9 +56,7 @@ public class OthelloBoard {
      * @return P1,P2 or EMPTY, EMPTY is returned for an invalid (row,col)
      */
     public char get(int row, int col) {
-        if (row < 0 || row >= this.dim) {
-            return EMPTY;
-        } else if (col < 0 || col >= this.dim) {
+        if (!validCoordinate(row, col)) {
             return EMPTY;
         }
         return this.board[row][col];
@@ -120,7 +118,7 @@ public class OthelloBoard {
             // a tracker boolean to validate if we are within the correct bounds
             boolean isValid = validCoordinate(i, j);
 
-            while (this.board[i][j] == player && isValid) {
+            while (isValid && this.board[i][j] == player) {
                 i += drow;
                 j += dcol;
                 isValid = validCoordinate(i, j);
@@ -151,7 +149,7 @@ public class OthelloBoard {
         int i = row;
         boolean isValidRow = validCoordinate(i, col);
 
-        while (this.board[i][col] == player && isValidRow) {
+        while (isValidRow && this.board[i][col] == player) {
             i += drow;
             isValidRow = validCoordinate(i, col);
         }
@@ -177,7 +175,7 @@ public class OthelloBoard {
 
         int i = col;
         boolean isValidCol = validCoordinate(row, i);
-        while (this.board[row][i] == player && isValidCol) {
+        while (isValidCol && this.board[row][i] == player) {
             i += dcol;
             isValidCol = validCoordinate(row, i);
         }
@@ -331,7 +329,13 @@ public class OthelloBoard {
 	 * @return P1,P2,EMPTY
 	 */
 	private char hasMove(int row, int col, int drow, int dcol) {
-        return alternation(row, col, drow, dcol);
+        if (this.board[row][col] != EMPTY) {
+            return EMPTY;
+        }
+        else if (dcol == 0 && drow == 0) {
+            return EMPTY;
+        }
+        return alternation(row + drow, col + dcol, drow, dcol);
     }
 
 	/**
@@ -340,8 +344,49 @@ public class OthelloBoard {
 	 *         neither do.
 	 */
 	public char hasMove() {
-		return EMPTY;
+
+        boolean P1hasMove = false;
+        boolean P2hasMove = false;
+        // for each position on the board
+        for (int i = 0; i < this.dim; i++) {
+            for (int j = 0; j < this.dim; j++) {
+                if (this.board[i][j] == EMPTY) {
+                    char player = checkAllDirections(i, j);
+                    if (player == P1) {
+                        P1hasMove = true;
+                    }
+                    else if (player == P2) {
+                        P2hasMove = true;
+                    }
+                }
+                if (P1hasMove && P2hasMove) {
+                    return BOTH;
+                }
+            }
+        }
+        if (!P1hasMove && !P2hasMove) {
+            return EMPTY;
+        }
+        else if (P1hasMove) {
+            return P1;
+        }
+        return P2;
 	}
+
+    private char checkAllDirections(int row, int col) {
+        int[][] allDirections = {
+                {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, -1}, {1, 1}, {-1, -1}, {-1, 1}};
+
+        for (int[] dir : allDirections) {
+            int drow = dir[0];
+            int dcol = dir[1];
+            char player = hasMove(row, col, drow, dcol);
+            if (player != EMPTY) {
+                return player;
+            }
+        }
+        return EMPTY;
+    }
 
 	/**
 	 * Make a move for player at position (row,col) according to Othello rules,
@@ -356,8 +401,18 @@ public class OthelloBoard {
 	public boolean move(int row, int col, char player) {
 		// HINT: Use some of the above helper methods to get this methods
 		// job done!!
-
-		return true;
+        boolean canMove = false;
+        int[][] allDirections = {
+                {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, -1}, {1, 1}, {-1, -1}, {-1, 1}};
+        for (int[] dir : allDirections) {
+            int drow = dir[0];
+            int dcol = dir[1];
+            if (player == hasMove(row, col, drow, dcol)) {
+                flip(row, col, drow, dcol, player);
+                canMove = true;
+            }
+        }
+		return canMove;
 	}
 
 	/**
