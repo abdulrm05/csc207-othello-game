@@ -27,7 +27,7 @@ public class Othello {
 	 * @return P1, P2 or EMPTY
 	 */
 	public char getWhosTurn() {
-		return ' ';
+		return this.whosTurn;
 	}
 
 	/**

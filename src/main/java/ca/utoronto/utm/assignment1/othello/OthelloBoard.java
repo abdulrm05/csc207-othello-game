@@ -36,7 +36,7 @@ public class OthelloBoard {
         return this.dim;
     }
 
-    /**
+    /** Return the opposite of the given player
      *
      * @param player either P1 or P2
      * @return P2 or P1, the opposite of player
@@ -44,18 +44,22 @@ public class OthelloBoard {
     public static char otherPlayer(char player) {
         if (player == P1) {
             return P2;
-        } else {
+        } else if (player == P2) {
             return P1;
         }
+        return EMPTY;
     }
 
     /**
+     * Return the player at the given square
      *
      * @param row starting row, in {0,...,dim-1} (typically {0,...,7})
      * @param col starting col, in {0,...,dim-1} (typically {0,...,7})
      * @return P1,P2 or EMPTY, EMPTY is returned for an invalid (row,col)
      */
     public char get(int row, int col) {
+        // checks if the coordinate of the board are
+        // out of bounds
         if (!validCoordinate(row, col)) {
             return EMPTY;
         }
@@ -63,6 +67,7 @@ public class OthelloBoard {
     }
 
     /**
+     * Return true if the given square is within the boards dimensions
      *
      * @param row starting row, in {0,...,dim-1} (typically {0,...,7})
      * @param col starting col, in {0,...,dim-1} (typically {0,...,7})
@@ -94,6 +99,9 @@ public class OthelloBoard {
      * alternation
      */
     private char alternation(int row, int col, int drow, int dcol) {
+        if (!validCoordinate(row, col)) {
+            return EMPTY;
+        }
         // Store the player at the current position
         char player = this.board[row][col];
         if (player == EMPTY) {
@@ -145,14 +153,19 @@ public class OthelloBoard {
      * alternation
      */
     private char getRowPlayer(char player, int row, int col, int drow) {
-
+        // keep track of each row we iterate to
         int i = row;
+        // keep track of the boundaries of the board
         boolean isValidRow = validCoordinate(i, col);
 
         while (isValidRow && this.board[i][col] == player) {
+            // iterate to the next row
             i += drow;
+            // update the boundary checker
             isValidRow = validCoordinate(i, col);
         }
+        // either we iterated too far to the end of the board
+        // or the player at the end of the board is not the opposing player
         if (!isValidRow || this.board[i][col] != otherPlayer(player)) {
             return EMPTY;
         }
@@ -172,14 +185,20 @@ public class OthelloBoard {
      * alternation
      */
     private char getColPlayer(char player, int row, int col, int dcol) {
+        // tracks each column we iterate through
+        int j = col;
+        // keep track of the boundaries as we traverse
+        boolean isValidCol = validCoordinate(row, j);
 
-        int i = col;
-        boolean isValidCol = validCoordinate(row, i);
-        while (isValidCol && this.board[row][i] == player) {
-            i += dcol;
-            isValidCol = validCoordinate(row, i);
+        while (isValidCol && this.board[row][j] == player) {
+            // update the new column
+            j += dcol;
+            // update the boundary checker
+            isValidCol = validCoordinate(row, j);
         }
-        if (!isValidCol || this.board[row][i] != otherPlayer(player)) {
+        // either we iterated too far past the boundary of the board
+        // or the player at the end of the board is not the opponent
+        if (!isValidCol || this.board[row][j] != otherPlayer(player)) {
             return EMPTY;
         }
         return otherPlayer(player);
@@ -201,122 +220,30 @@ public class OthelloBoard {
      * board is reached before seeing a player token.
      */
     private int flip(int row, int col, int drow, int dcol, char player) {
-        // no flips to be made if no directional movement
-        if (drow == 0 && dcol == 0) {
-            return -1;
-        }
-        // checks if we only need to traverse each row
-        else if (dcol == 0) {
-            return this.flipAllRow(row, col, drow, player);
-        }
-        // checks if we only need to traverse each column
-        else if (drow == 0) {
-            return this.flipAllColumn(row, col, dcol, player);
-        }
-
-        char opponent = otherPlayer(player);
-        boolean isValidSequence = checkDiag(row, col, drow, dcol, opponent);
-
-        if (isValidSequence) {
-            int i = row;
-            int j = col;
-            int count = 0;
-            while (this.board[i][j] == opponent) {
-                this.board[i][j] = player;
-                count += 1;
-                i += drow;
-                j += dcol;
-            }
-            return count;
-        }
-        return -1;
-    }
-
-    private int flipAllRow(int row, int col, int drow, char player) {
-
-        char opponent = otherPlayer(player);
-
-        // checks if the opponents tokens do not go all the way to the boards boundaries
-        // if it does, cannot flip anything
-        boolean isValidSequence = checkRow(row, col, drow, opponent);
-
+        int i = row + drow;
+        int j = col + dcol;
         int count = 0;
-        if (isValidSequence) {
-            int i = row;
-            while (this.board[i][col] == opponent) {
-                this.board[i][col] = player;
-                count += 1;
-                i += drow;
-            }
-            return count;
-        }
-        return -1;
-    }
-
-    private int flipAllColumn(int row, int col, int dcol, char player) {
-
         char opponent = otherPlayer(player);
 
-        // checks if the opponents tokens do not go all the way to the boards boundaries
-        // if it does, cannot flip anything
-        boolean isValidSequence = checkCol(row, col, dcol, opponent);
-
-        int count = 0;
-        if (isValidSequence) {
-            int i = col;
-            while (this.board[row][i] == opponent) {
-                this.board[row][i] = player;
-                count += 1;
-                i += dcol;
-            }
-            return count;
-        }
-        return -1;
-    }
-
-    private boolean checkDiag(int row, int col, int drow, int dcol, char opponent) {
-        int i = row;
-        int j = col;
-        boolean isValid = validCoordinate(i, j);
-
-        while (this.board[i][j] == opponent && isValid) {
+        while (validCoordinate(i, j) && this.board[i][j] == opponent) {
             i += drow;
             j += dcol;
-            isValid = validCoordinate(i, j);
+            count++;
         }
-        if (!isValid || this.board[i][j] != otherPlayer(opponent)) {
-            return false;
+        if (!validCoordinate(i, j) || this.board[i][j] != player) {
+            return -1;
         }
-        return true;
-    }
+        int r = row + drow;
+        int c = col + dcol;
 
-    private boolean checkRow(int row, int col, int direction, char opponent) {
-
-        int i = row;
-        boolean isValid = validCoordinate(i, col);
-
-        while (this.board[i][col] == opponent && isValid) {
-            i += direction;
-            isValid = validCoordinate(i, col);
+        for (int k = 0; k < count; k++) {
+            this.board[r][c] = player;
+            r += drow;
+            c += dcol;
         }
-        if (!isValid || this.board[i][col] == EMPTY) {
-            return false;
-        }
-        return true;
-    }
 
-    private boolean checkCol(int row, int col, int direction, char opponent) {
-        int i = col;
-        boolean isValid = validCoordinate(row, i);
+        return count;
 
-        while (this.board[row][i] == opponent && isValid) {
-            i += direction;
-            isValid = validCoordinate(row, i);
-        }
-        if (!isValid || this.board[row][i] == EMPTY) {
-            return false;
-        }
-        return true;
     }
 
 	/**
@@ -408,9 +335,14 @@ public class OthelloBoard {
             int drow = dir[0];
             int dcol = dir[1];
             if (player == hasMove(row, col, drow, dcol)) {
-                flip(row, col, drow, dcol, player);
-                canMove = true;
+                int tokens = flip(row, col, drow, dcol, player);
+                if (tokens != -1){
+                    canMove = true;
+                }
             }
+        }
+        if (canMove) {
+            this.board[row][col] = player;
         }
 		return canMove;
 	}
