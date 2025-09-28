@@ -20,6 +20,7 @@ public class Othello {
 	public static final int DIMENSION = 8; // This is an 8x8 game
 	private char whosTurn = OthelloBoard.P1; // P1 moves first!
 	private int numMoves = 0;
+    private OthelloBoard board =  new OthelloBoard(DIMENSION);
 
 	/**
 	 * return P1,P2 or EMPTY depending on who moves next.
@@ -27,7 +28,7 @@ public class Othello {
 	 * @return P1, P2 or EMPTY
 	 */
 	public char getWhosTurn() {
-		return this.whosTurn;
+        return this.whosTurn;
 	}
 
 	/**
@@ -40,7 +41,16 @@ public class Othello {
 	 * @return whether the move was successfully made.
 	 */
 	public boolean move(int row, int col) {
-		return true;
+        char player1 = getWhosTurn();
+        boolean canMove = this.board.move(row, col, player1);
+
+        if (canMove) {
+            numMoves+=1;
+            this.whosTurn = OthelloBoard.otherPlayer(player1);
+            return true;
+        }
+
+        return false;
 	}
 
 	/**
@@ -49,7 +59,7 @@ public class Othello {
 	 * @return the number of tokens for player on the board
 	 */
 	public int getCount(char player) {
-		return 0;
+		return this.board.getCount(player);
 	}
 
 	/**
@@ -58,23 +68,42 @@ public class Othello {
 	 * @return P1, P2 or EMPTY for no winner, or the game is not finished.
 	 */
 	public char getWinner() {
-		return OthelloBoard.EMPTY;
-	}
+        char hasMove = this.board.hasMove();
+
+        if (hasMove != OthelloBoard.EMPTY) {
+            return OthelloBoard.EMPTY;
+        }
+        int p1Tokens = this.board.getCount(OthelloBoard.P1);
+        int p2Tokens = this.board.getCount(OthelloBoard.P2);
+
+        if (p1Tokens > p2Tokens) {
+            return OthelloBoard.P1;
+        }
+        else if (p1Tokens < p2Tokens) {
+            return OthelloBoard.P2;
+        }
+        return OthelloBoard.EMPTY;
+    }
 
 	/**
 	 * 
 	 * @return whether the game is over (no player can move next)
 	 */
 	public boolean isGameOver() {
-		return true;
-	}
+		char player = this.board.hasMove();
+
+        if (player != OthelloBoard.EMPTY) {
+            return false;
+        }
+        return true;
+    }
 
 	/**
 	 * 
 	 * @return a string representation of the board.
 	 */
 	public String getBoardString() {
-		return "";
+		return this.board.toString();
 	}
 
 	/**
