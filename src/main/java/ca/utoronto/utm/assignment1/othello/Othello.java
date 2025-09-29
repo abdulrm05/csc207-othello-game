@@ -28,7 +28,18 @@ public class Othello {
 	 * @return P1, P2 or EMPTY
 	 */
 	public char getWhosTurn() {
-        return this.whosTurn;
+        char player = this.board.hasMove();
+
+        if (player == OthelloBoard.P1) {
+            return OthelloBoard.P1;
+        }
+        else if (player == OthelloBoard.P2) {
+            return OthelloBoard.P2;
+        }
+        else if (player == OthelloBoard.BOTH) {
+            return this.whosTurn;
+        }
+        return OthelloBoard.EMPTY;
 	}
 
 	/**
