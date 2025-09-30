@@ -22,7 +22,28 @@ package ca.utoronto.utm.assignment1.othello;
  */
 
 public class PlayerGreedy {
+
+    // The game board this player can refer to
+    private OthelloBoard board;
+    // A player that this can refer to
+    private char player;
+
+    private PlayerGreedy(OthelloBoard board, char player) {
+        this.board = board;
+        this.player = player;
+    }
+
 	public Move getMove() {
-		return null;
-	}
+        int row = getMove("row");
+        int col = getMove("col");
+        return new Move(row, col);
+    }
+
+    private int getMove(String message) {
+        char p = this.board.hasMove();
+        if (p != this.player) {
+            this.player = OthelloBoard.otherPlayer(this.player);
+        }
+        return 1;
+    }
 }
