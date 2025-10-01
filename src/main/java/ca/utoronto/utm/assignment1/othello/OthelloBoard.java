@@ -32,6 +32,16 @@ public class OthelloBoard {
         this.board[mid][mid - 1] = this.board[mid - 1][mid] = P2;
     }
 
+    public OthelloBoard(OthelloBoard other) {
+        this.dim = other.dim;
+        this.board = new char[this.dim][this.dim];
+        for (int row = 0; row < this.dim; row++) {
+            for (int col = 0; col < this.dim; col++) {
+                this.board[row][col] = other.board[row][col];
+            }
+        }
+    }
+
     public int getDimension() {
         return this.dim;
     }

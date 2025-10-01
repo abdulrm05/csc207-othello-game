@@ -22,6 +22,18 @@ public class Othello {
 	private int numMoves = 0;
     private OthelloBoard board =  new OthelloBoard(DIMENSION);
 
+    public Othello() {}
+
+    public Othello(Othello other) {
+        this.board = new OthelloBoard(other.board);
+        this.whosTurn = other.whosTurn;
+        this.numMoves = other.numMoves;
+    }
+
+    public OthelloBoard getBoard() {
+        return this.board;
+    }
+
 	/**
 	 * return P1,P2 or EMPTY depending on who moves next.
 	 * 

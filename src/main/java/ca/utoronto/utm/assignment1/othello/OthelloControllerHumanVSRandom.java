@@ -7,8 +7,15 @@ package ca.utoronto.utm.assignment1.othello;
  * @author arnold
  *
  */
-public class OthelloControllerHumanVSRandom {
-	
+public class OthelloControllerHumanVSRandom extends OthelloControllerHumanVSHuman {
+
+    PlayerRandom player2;
+
+    public OthelloControllerHumanVSRandom() {
+        this.othello = new Othello();
+        this.player1 = new PlayerHuman(this.othello, OthelloBoard.P1);
+        this.player2 = new PlayerRandom(this.othello, OthelloBoard.P2);
+    }
 	/**
 	 * Run main to play a Human (P1) against the computer P2. 
 	 * The computer uses a random strategy, that is, it randomly picks 
@@ -20,6 +27,6 @@ public class OthelloControllerHumanVSRandom {
 	public static void main(String[] args) {
 		
 		OthelloControllerHumanVSRandom oc = new OthelloControllerHumanVSRandom();
-		// oc.play(); // this should work
+		oc.play(); // this should work
 	}
 }

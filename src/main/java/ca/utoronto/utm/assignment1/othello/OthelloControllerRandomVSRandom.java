@@ -25,6 +25,33 @@ public class OthelloControllerRandomVSRandom {
 	public static void main(String[] args) {
 		
 		int p1wins = 0, p2wins = 0, numGames = 10000;
+        int i = 0;
+        while (i < numGames) {
+            Othello game = new Othello();
+            PlayerRandom p1 = new PlayerRandom(game, OthelloBoard.P1);
+            PlayerRandom p2 = new PlayerRandom(game, OthelloBoard.P2);
+
+            while (!game.isGameOver()) {
+                char player = game.getWhosTurn();
+                Move playerMove = null;
+                if (player == OthelloBoard.P1) {
+                    playerMove = p1.getMove();
+                }
+                else if (player == OthelloBoard.P2) {
+                    playerMove = p2.getMove();
+                }
+                if (playerMove != null) {
+                    game.move(playerMove.getRow(), playerMove.getCol());
+                }
+            }
+            if (game.getWinner() == OthelloBoard.P1) {
+                p1wins += 1;
+            }
+            else if (game.getWinner() == OthelloBoard.P2) {
+                p2wins += 1;
+            }
+            i += 1;
+        }
 
 		System.out.println("Probability P1 wins=" + (float) p1wins / numGames);
 		System.out.println("Probability P2 wins=" + (float) p2wins / numGames);

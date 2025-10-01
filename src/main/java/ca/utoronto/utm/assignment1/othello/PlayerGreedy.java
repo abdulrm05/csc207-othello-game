@@ -24,26 +24,42 @@ package ca.utoronto.utm.assignment1.othello;
 public class PlayerGreedy {
 
     // The game board this player can refer to
-    private OthelloBoard board;
-    // A player that this can refer to
+    private Othello othello;
+    // a player that this greedy player can refer to each move
     private char player;
 
-    private PlayerGreedy(OthelloBoard board, char player) {
-        this.board = board;
+    public PlayerGreedy(Othello othello, char player) {
+        this.othello = othello;
         this.player = player;
     }
-
 	public Move getMove() {
-        int row = getMove("row");
-        int col = getMove("col");
-        return new Move(row, col);
-    }
+        int dimension = this.othello.getBoard().getDimension();
+        int maxTokens = -1;
+        int bestRow = 0;
+        int bestCol = 0;
 
-    private int getMove(String message) {
-        char p = this.board.hasMove();
-        if (p != this.player) {
-            this.player = OthelloBoard.otherPlayer(this.player);
+        for (int i = 0; i < dimension; i++) {
+            for (int j = 0; j < dimension; j++) {
+                OthelloBoard board = new OthelloBoard(this.othello.getBoard());
+                boolean canMove = board.move(i, j, this.player);
+
+                if (canMove) {
+                    int maxSoFar = board.getCount(this.player);
+                    if (maxSoFar > maxTokens) {
+                        bestRow = i;
+                        bestCol = j;
+                    }
+                    else if (maxSoFar == maxTokens) {
+                        if (i < bestRow || (i == bestRow && j < bestCol)) {
+                            bestRow = i;
+                            bestCol = j;
+                        }
+                    }
+                }
+
+            }
         }
-        return 1;
+
+        return new Move(bestRow, bestCol);
     }
 }
