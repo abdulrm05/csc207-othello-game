@@ -32,16 +32,29 @@ public class OthelloBoard {
         this.board[mid][mid - 1] = this.board[mid - 1][mid] = P2;
     }
 
+    /**
+     * A copy constructor used to create a deep copy of an othello board.
+     * This is useful when we want to duplicate a board in order to see the
+     * hypothetical moves and scenarios that could be made in the game that is
+     * analogous to this.
+     * @param other
+     */
     public OthelloBoard(OthelloBoard other) {
-        this.dim = other.dim;
+        this.dim = other.dim; // store the same dimension in this copy
+        // store a character in each position of the board
         this.board = new char[this.dim][this.dim];
         for (int row = 0; row < this.dim; row++) {
             for (int col = 0; col < this.dim; col++) {
+                // duplicate each position of this board
                 this.board[row][col] = other.board[row][col];
             }
         }
     }
 
+    /**
+     * Return the dimension of this board
+     * @return an integer in {0, 1,...., this.dim}
+     */
     public int getDimension() {
         return this.dim;
     }
@@ -57,7 +70,7 @@ public class OthelloBoard {
         } else if (player == P2) {
             return P1;
         }
-        return EMPTY;
+        return EMPTY; // to be safe, do not return a player
     }
 
     /**
@@ -68,8 +81,7 @@ public class OthelloBoard {
      * @return P1,P2 or EMPTY, EMPTY is returned for an invalid (row,col)
      */
     public char get(int row, int col) {
-        // checks if the coordinate of the board are
-        // out of bounds
+        // checks if the coordinate of the board out of bounds
         if (!validCoordinate(row, col)) {
             return EMPTY;
         }
@@ -86,7 +98,7 @@ public class OthelloBoard {
      */
     private boolean validCoordinate(int row, int col) {
         if (row < 0 || row >= this.dim) {
-            return false;
+            return false; // this means the row is not a valid position
         } else return col >= 0 && col < this.dim;
     }
 
@@ -110,7 +122,7 @@ public class OthelloBoard {
      */
     private char alternation(int row, int col, int drow, int dcol) {
         if (!validCoordinate(row, col)) {
-            return EMPTY;
+            return EMPTY; // we first check if the given coordinates are valid
         }
         // Store the player at the current position
         char player = this.board[row][col];
@@ -230,24 +242,41 @@ public class OthelloBoard {
      * board is reached before seeing a player token.
      */
     private int flip(int row, int col, int drow, int dcol, char player) {
+        // we are under the assumption that the given position is just after
+        // the position we want to start flipping from
+        // update our indices to the position we want to flip from
         int i = row + drow;
         int j = col + dcol;
+        // keep track of the tokens we flip
         int count = 0;
+        // store the player whose tokens are to be flipped
         char opponent = otherPlayer(player);
 
+        // keep traversing until we've exceeded the bounds of the board or
+        // until the opponents tokens are along our path
         while (validCoordinate(i, j) && this.board[i][j] == opponent) {
+            // keep moving along the board in the desired row and column
+            // directions
             i += drow;
             j += dcol;
-            count++;
+            count++; // update the total tokens we need to flip
         }
+        // either we've surpassed the bounds of the board or the opponents
+        // tokens cannot be flipped, since player's tokens are not adjacent
+        // to the opponent's
         if (!validCoordinate(i, j) || this.board[i][j] != player) {
-            return -1;
+            return -1; // in this case, do not flip anything
         }
+
+        // store the position of the board once again, this time we actually
+        // flip the players tokens
         int r = row + drow;
         int c = col + dcol;
 
         for (int k = 0; k < count; k++) {
-            this.board[r][c] = player;
+            this.board[r][c] = player; // flip the opponents tokens to the player
+            // update the row column positions to continue flipping in the
+            // desired direction
             r += drow;
             c += dcol;
         }
@@ -266,28 +295,39 @@ public class OthelloBoard {
 	 * @return P1,P2,EMPTY
 	 */
 	private char hasMove(int row, int col, int drow, int dcol) {
+        // a player cannot make a move on a non-empty square
         if (this.board[row][col] != EMPTY) {
             return EMPTY;
         }
+        // since there is no direction, we do not know if we can make any moves
         else if (dcol == 0 && drow == 0) {
             return EMPTY;
         }
+        // check if we can make a move in the desired direction, and return
+        // the corresponding player capable of that move
         return alternation(row + drow, col + dcol, drow, dcol);
     }
 
 	/**
-	 * 
+	 * Return if there is any move possible in any direction from any place
+     * on the board
+     *
 	 * @return whether P1,P2 or BOTH have a move somewhere on the board, EMPTY if
 	 *         neither do.
 	 */
 	public char hasMove() {
-
+        // we store who can make a possible move
         boolean P1hasMove = false;
         boolean P2hasMove = false;
-        // for each position on the board
+
+        // iterate through each position on the board
         for (int i = 0; i < this.dim; i++) {
             for (int j = 0; j < this.dim; j++) {
-                if (this.board[i][j] == EMPTY) {
+                if (this.board[i][j] == EMPTY) { // a move cannot be made on non-empty positions
+
+                    // stores the player who can make a corresponding move by
+                    // checking any and all possible directions from position (i, j)
+                    // on the board
                     char player = checkAllDirections(i, j);
                     if (player == P1) {
                         P1hasMove = true;
@@ -297,12 +337,14 @@ public class OthelloBoard {
                     }
                 }
                 if (P1hasMove && P2hasMove) {
+                    // if any player can make a move, we do not need to traverse
+                    // the rest of the board
                     return BOTH;
                 }
             }
         }
         if (!P1hasMove && !P2hasMove) {
-            return EMPTY;
+            return EMPTY; // this is the case where neither player can make a move
         }
         else if (P1hasMove) {
             return P1;
@@ -310,18 +352,31 @@ public class OthelloBoard {
         return P2;
 	}
 
+    /**
+     * Return which player can make a move on the board from the given row and
+     * column given on the board, provided that they are valid positions
+     * @param row
+     * @param col
+     * @return P1, P2 or EMPTY
+     */
     private char checkAllDirections(int row, int col) {
+        // each direction that a player can move is stored in this nested array
+        // a player can move either up/down, or left/right, or a combination of both
         int[][] allDirections = {
                 {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, -1}, {1, 1}, {-1, -1}, {-1, 1}};
 
         for (int[] dir : allDirections) {
-            int drow = dir[0];
+            int drow = dir[0]; // unpack the two item array and obtain the directions
             int dcol = dir[1];
+            // we check if a player can make a valid move from the given positions
+            // and in the desired direction
             char player = hasMove(row, col, drow, dcol);
             if (player != EMPTY) {
-                return player;
+                return player; // as long as a move is valid we return that player
             }
         }
+        // if there is no move to be made from the given position and any
+        // direction, we return EMPTY
         return EMPTY;
     }
 
@@ -336,21 +391,29 @@ public class OthelloBoard {
 	 * @return true if player moved successfully at (row,col), false otherwise
 	 */
 	public boolean move(int row, int col, char player) {
-		// HINT: Use some of the above helper methods to get this methods
-		// job done!!
+		// we track if any move is possible from any direction
         boolean canMove = false;
+        // store all the possible directions in which a player can move
+        // recall that a player can move up/down, left/right, or a combination of both
         int[][] allDirections = {
                 {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, -1}, {1, 1}, {-1, -1}, {-1, 1}};
+
         for (int[] dir : allDirections) {
             int drow = dir[0];
             int dcol = dir[1];
+            // check if player has a valid move from the given position
+            // and desired direction
             if (player == hasMove(row, col, drow, dcol)) {
+                // in case they can move, then flip the opponents token
                 int tokens = flip(row, col, drow, dcol, player);
                 if (tokens != -1){
+                    // a safety check where the tokens were actually flipped
                     canMove = true;
                 }
             }
         }
+        // update the starting position of this board, which the corresponding
+        // position that precedes all the tokens which were flipped
         if (canMove) {
             this.board[row][col] = player;
         }
@@ -358,16 +421,19 @@ public class OthelloBoard {
 	}
 
 	/**
-	 * 
+	 * Obtain the total tokens player has a on the board.
 	 * @param player P1 or P2
 	 * @return the number of tokens on the board for player
 	 */
 	public int getCount(char player) {
-		int count = 0;
+		// keep track of the tokens w'eve seen that corresponds
+        // to player tokens
+        int count = 0;
+        // we iterate through all squares of the board
         for (int i = 0; i < this.dim; i++) {
             for (int j = 0; j < this.dim; j++) {
                 if (this.board[i][j] == player) {
-                    count++;
+                    count++; // update the total tokens we've seen for player
                 }
             }
         }

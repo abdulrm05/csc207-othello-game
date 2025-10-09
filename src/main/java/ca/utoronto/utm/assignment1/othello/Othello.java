@@ -22,14 +22,30 @@ public class Othello {
 	private int numMoves = 0;
     private OthelloBoard board =  new OthelloBoard(DIMENSION);
 
-    public Othello() {}
+    public Othello() {} // A default constructor for any othello game
 
+    /**
+     * A copy constructor, used to create a deep copy of the othello game.
+     * This is useful when we want to duplicate a game in order to see the
+     * hypothetical moves and scenarios that would occur when actually
+     * simulating a real game analogous to this.
+     * @param other
+     */
     public Othello(Othello other) {
+        // call the copy constructor of the OthelloBoard class and create
+        // a deep copy of the board
         this.board = new OthelloBoard(other.board);
+        // Stores the current turn of the player we wish to obtain a
+        // hypothetical scenario from
         this.whosTurn = other.whosTurn;
-        this.numMoves = other.numMoves;
+        this.numMoves = other.numMoves; // store the total moves made of the
+        // other game
     }
 
+    /**
+     * Return the board that this game is currently storing.
+     * @return an OthelloBoard
+     */
     public OthelloBoard getBoard() {
         return this.board;
     }
@@ -40,6 +56,7 @@ public class Othello {
 	 * @return P1, P2 or EMPTY
 	 */
 	public char getWhosTurn() {
+        // checks who can make the next move
         char player = this.board.hasMove();
 
         if (player == OthelloBoard.P1) {
@@ -49,9 +66,9 @@ public class Othello {
             return OthelloBoard.P2;
         }
         else if (player == OthelloBoard.BOTH) {
-            return this.whosTurn;
+            return this.whosTurn; // in this case, it does not matter who moves
         }
-        return OthelloBoard.EMPTY;
+        return OthelloBoard.EMPTY; // this indicates the game might be over
 	}
 
 	/**
@@ -64,25 +81,28 @@ public class Othello {
 	 * @return whether the move was successfully made.
 	 */
 	public boolean move(int row, int col) {
+        // Stores who can make a move next
         char player1 = getWhosTurn();
+        // the move method in OthelloBoard will evaluate to true if the current
+        // player made a successful move
         boolean canMove = this.board.move(row, col, player1);
 
         if (canMove) {
-            numMoves+=1;
-            this.whosTurn = OthelloBoard.otherPlayer(player1);
+            numMoves += 1; // notify the game we just made a successful move
+            this.whosTurn = OthelloBoard.otherPlayer(player1); // swap turns
             return true;
         }
 
-        return false;
+        return false; // in the case that player1 did not have a valid move available
 	}
 
 	/**
-	 * 
+	 * Returns the total amount of tokens P1 or P2 has, depending on player
 	 * @param player P1 or P2
 	 * @return the number of tokens for player on the board
 	 */
 	public int getCount(char player) {
-		return this.board.getCount(player);
+		return this.board.getCount(player); // OthelloBoard takes care of this
 	}
 
 	/**
@@ -91,32 +111,38 @@ public class Othello {
 	 * @return P1, P2 or EMPTY for no winner, or the game is not finished.
 	 */
 	public char getWinner() {
+        // Returns the player who should have the next availiable move
         char hasMove = this.board.hasMove();
 
         if (hasMove != OthelloBoard.EMPTY) {
+            // this the case where there is still a move to be made
+            // thus the game must continue
             return OthelloBoard.EMPTY;
         }
-        int p1Tokens = this.board.getCount(OthelloBoard.P1);
-        int p2Tokens = this.board.getCount(OthelloBoard.P2);
+        // both variables store the total amount of tokens each player should
+        // have at the end of the game
+        int p1Tokens = getCount(OthelloBoard.P1);
+        int p2Tokens = getCount(OthelloBoard.P2);
 
         if (p1Tokens > p2Tokens) {
-            return OthelloBoard.P1;
+            return OthelloBoard.P1; // P1 wins
         }
         else if (p1Tokens < p2Tokens) {
-            return OthelloBoard.P2;
+            return OthelloBoard.P2; // P2 wins
         }
-        return OthelloBoard.EMPTY;
+        return OthelloBoard.EMPTY; // No valid moves were available or a tie
     }
 
 	/**
+     * Return true if there are no more valid moves to be made
 	 * 
 	 * @return whether the game is over (no player can move next)
 	 */
 	public boolean isGameOver() {
-		char player = this.board.hasMove();
+		char player = this.board.hasMove(); // check if there is a valid move
 
         if (player != OthelloBoard.EMPTY) {
-            return false;
+            return false; // the game must continue
         }
         return true;
     }
