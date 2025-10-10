@@ -16,7 +16,11 @@ public class PlayerHuman extends Player {
 	private static final String IO_ERROR_MESSAGE = "I/O Error";
 	private static BufferedReader stdin = new BufferedReader(new InputStreamReader(System.in));
 
-
+    /**
+     * Constructs a Human player of an Othello game
+     * @param othello the corresponding Othello game
+     * @param player Either P1 or P2
+     */
 	public PlayerHuman(Othello othello, char player) {
         super(othello, player); // calls the initializer in the parent player class
 	}

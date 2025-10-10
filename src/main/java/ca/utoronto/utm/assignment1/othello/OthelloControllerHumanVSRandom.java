@@ -7,15 +7,17 @@ package ca.utoronto.utm.assignment1.othello;
  * @author arnold
  *
  */
-public class OthelloControllerHumanVSRandom extends OthelloControllerHumanVSHuman {
+public class OthelloControllerHumanVSRandom extends OthelloControllerPlayerVSPlayer {
 
-    PlayerRandom player2;
-
-    public OthelloControllerHumanVSRandom() {
-        this.othello = new Othello();
-        this.player1 = new PlayerHuman(this.othello, OthelloBoard.P1);
-        this.player2 = new PlayerRandom(this.othello, OthelloBoard.P2);
+    /**
+     * Initialize a Human player and Random player to face each other
+     * in a game of Othello.
+     */
+    protected void setPlayers() {
+        this.player1 = new PlayerHuman(othello, OthelloBoard.P1);
+        this.player2 = new PlayerRandom(othello, OthelloBoard.P2);
     }
+
 	/**
 	 * Run main to play a Human (P1) against the computer P2. 
 	 * The computer uses a random strategy, that is, it randomly picks 

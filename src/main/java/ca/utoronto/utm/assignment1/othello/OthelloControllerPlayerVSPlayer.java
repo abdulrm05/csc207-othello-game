@@ -12,11 +12,16 @@ public abstract class OthelloControllerPlayerVSPlayer {
 
     public OthelloControllerPlayerVSPlayer() {
         this.othello = new Othello();
-        this.setPlayers();
+        this.setPlayers(); // see javadoc below
     }
 
+    /**
+     * An abstract method, used to initialize a player of any type
+     * that will play a game of Othello.
+     */
     protected abstract void setPlayers();
 
+    // The methods below are directly given from the OthelloControllerHumanVSHuman
     public void play() {
 
         while (!othello.isGameOver()) {

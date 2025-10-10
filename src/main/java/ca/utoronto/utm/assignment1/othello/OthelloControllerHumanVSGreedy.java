@@ -9,6 +9,10 @@ package ca.utoronto.utm.assignment1.othello;
  */
 public class OthelloControllerHumanVSGreedy extends OthelloControllerPlayerVSPlayer {
 
+    /**
+     * Initialize a Human player and Greedy player to face each other
+     * in a game of Othello.
+     */
     protected void setPlayers() {
         this.player1 = new PlayerHuman(othello, OthelloBoard.P1);
         this.player2 = new PlayerGreedy(othello, OthelloBoard.P2);

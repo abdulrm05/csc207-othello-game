@@ -9,6 +9,10 @@ package ca.utoronto.utm.assignment1.othello;
  */
 public class OthelloControllerHumanVSHuman extends OthelloControllerPlayerVSPlayer{
 
+    /**
+     * Initialize two Human players to face each other in a
+     * game of Othello.
+     */
 	protected void setPlayers() {
         this.player1 = new PlayerHuman(othello, OthelloBoard.P1);
         this.player2 = new PlayerHuman(othello, OthelloBoard.P2);

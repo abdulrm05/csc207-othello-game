@@ -325,14 +325,13 @@ public class OthelloBoard {
             for (int j = 0; j < this.dim; j++) {
                 if (this.board[i][j] == EMPTY) { // a move cannot be made on non-empty positions
 
-                    // stores the player who can make a corresponding move by
-                    // checking any and all possible directions from position (i, j)
-                    // on the board
-                    char player = checkAllDirections(i, j);
-                    if (player == P1) {
+                    if (checkAllDirections(i, j, OthelloBoard.P1)) {
+                        // as long as P1 has a valid move in any direction, we update
                         P1hasMove = true;
+
                     }
-                    else if (player == P2) {
+                    if (checkAllDirections(i, j, OthelloBoard.P2)) {
+                        // as long as P2 has a valid move in any direction, we update
                         P2hasMove = true;
                     }
                 }
@@ -359,9 +358,9 @@ public class OthelloBoard {
      * @param col
      * @return P1, P2 or EMPTY
      */
-    private char checkAllDirections(int row, int col) {
-        // each direction that a player can move is stored in this nested array
-        // a player can move either up/down, or left/right, or a combination of both
+    private boolean checkAllDirections(int row, int col, char player1) {
+        // each direction that player1 can move is stored in this nested array
+        // player1 can move either up/down, or left/right, or a combination of both
         int[][] allDirections = {
                 {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {1, -1}, {1, 1}, {-1, -1}, {-1, 1}};
 
@@ -370,14 +369,15 @@ public class OthelloBoard {
             int dcol = dir[1];
             // we check if a player can make a valid move from the given positions
             // and in the desired direction
-            char player = hasMove(row, col, drow, dcol);
-            if (player != EMPTY) {
-                return player; // as long as a move is valid we return that player
+            char player2 = hasMove(row, col, drow, dcol);
+            // as long as this player has a valid move from the given directions
+            // we no longer need to check the other directions
+            if (player1 == player2) {
+                return true;
             }
         }
-        // if there is no move to be made from the given position and any
-        // direction, we return EMPTY
-        return EMPTY;
+        // in case player1 has no possible moves left in any direction from (row, col)
+        return false;
     }
 
 	/**

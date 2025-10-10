@@ -56,19 +56,7 @@ public class Othello {
 	 * @return P1, P2 or EMPTY
 	 */
 	public char getWhosTurn() {
-        // checks who can make the next move
-        char player = this.board.hasMove();
-
-        if (player == OthelloBoard.P1) {
-            return OthelloBoard.P1;
-        }
-        else if (player == OthelloBoard.P2) {
-            return OthelloBoard.P2;
-        }
-        else if (player == OthelloBoard.BOTH) {
-            return this.whosTurn; // in this case, it does not matter who moves
-        }
-        return OthelloBoard.EMPTY; // this indicates the game might be over
+        return this.whosTurn;
 	}
 
 	/**
@@ -81,19 +69,33 @@ public class Othello {
 	 * @return whether the move was successfully made.
 	 */
 	public boolean move(int row, int col) {
-        // Stores who can make a move next
-        char player1 = getWhosTurn();
+        char player1 = this.whosTurn;
         // the move method in OthelloBoard will evaluate to true if the current
         // player made a successful move
         boolean canMove = this.board.move(row, col, player1);
 
         if (canMove) {
             numMoves += 1; // notify the game we just made a successful move
-            this.whosTurn = OthelloBoard.otherPlayer(player1); // swap turns
+            char nextPlayer = OthelloBoard.otherPlayer(player1);
+
+            // check which player can make the next move
+            char nextTurn = this.board.hasMove();
+
+            // check if the opposite player to player1 can make a move
+            if (nextTurn == nextPlayer || nextTurn == OthelloBoard.BOTH) {
+                this.whosTurn = nextPlayer; // update whose turn it is
+            }
+            else if (nextTurn == player1) {
+                this.whosTurn = player1;
+            }
+            else {
+                // in case where no player can make a move, the game might be over
+                this.whosTurn = OthelloBoard.EMPTY;
+            }
             return true;
         }
 
-        return false; // in the case that player1 did not have a valid move available
+        return false;
 	}
 
 	/**

@@ -25,32 +25,37 @@ public class OthelloControllerRandomVSRandom {
 	public static void main(String[] args) {
 		
 		int p1wins = 0, p2wins = 0, numGames = 10000;
-        int i = 0;
+        int i = 0; // keep track of how many games have been played
+
         while (i < numGames) {
-            Othello game = new Othello();
+            Othello game = new Othello(); // start the ith game
+            // initialize two Random players to face each other
             PlayerRandom p1 = new PlayerRandom(game, OthelloBoard.P1);
             PlayerRandom p2 = new PlayerRandom(game, OthelloBoard.P2);
 
+            // A loop that will continue playing the current game
             while (!game.isGameOver()) {
-                char player = game.getWhosTurn();
+                char player = game.getWhosTurn(); // obtains who can make the next move
                 Move playerMove = null;
                 if (player == OthelloBoard.P1) {
-                    playerMove = p1.getMove();
+                    playerMove = p1.getMove(); // obtain the move the first Random player makes
                 }
                 else if (player == OthelloBoard.P2) {
-                    playerMove = p2.getMove();
+                    playerMove = p2.getMove(); // obtain the move the second Random player makes
                 }
                 if (playerMove != null) {
+                    // as long as a player can make a move, update the game
+                    // such that the players move is recorded
                     game.move(playerMove.getRow(), playerMove.getCol());
                 }
             }
             if (game.getWinner() == OthelloBoard.P1) {
-                p1wins += 1;
+                p1wins += 1; // if the first Random player won this game, update their wins
             }
             else if (game.getWinner() == OthelloBoard.P2) {
-                p2wins += 1;
+                p2wins += 1; // if the second Random player won this game, update their wins
             }
-            i += 1;
+            i += 1; // this accumulator lets us start a new game
         }
 
 		System.out.println("Probability P1 wins=" + (float) p1wins / numGames);
