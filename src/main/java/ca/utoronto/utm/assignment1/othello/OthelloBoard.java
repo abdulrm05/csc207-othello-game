@@ -426,10 +426,10 @@ public class OthelloBoard {
 	 * @return the number of tokens on the board for player
 	 */
 	public int getCount(char player) {
-		// keep track of the tokens w'eve seen that corresponds
+		// keep track of the tokens we've seen that corresponds
         // to player tokens
         int count = 0;
-        // we iterate through all squares of the board
+        // we iterate through all squares of the board to obtain all players tokens
         for (int i = 0; i < this.dim; i++) {
             for (int j = 0; j < this.dim; j++) {
                 if (this.board[i][j] == player) {
