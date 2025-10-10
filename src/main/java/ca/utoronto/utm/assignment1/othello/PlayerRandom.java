@@ -11,15 +11,12 @@ import java.util.Random;
  * @author arnold
  *
  */
-public class PlayerRandom {
+public class PlayerRandom extends Player {
 	
 	private Random rand = new Random();
-    private char player;
-    private Othello othello;
 
     public PlayerRandom(Othello othello, char player) {
-        this.othello = othello;
-        this.player = player;
+        super(othello, player);
     }
 
 	public Move getMove() {

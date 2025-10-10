@@ -21,17 +21,13 @@ package ca.utoronto.utm.assignment1.othello;
  *
  */
 
-public class PlayerGreedy {
+public class PlayerGreedy extends Player {
 
-    // The game board this player can refer to
-    private Othello othello;
-    // a player that this greedy player can refer to each move
-    private char player;
 
     public PlayerGreedy(Othello othello, char player) {
-        this.othello = othello;
-        this.player = player;
+        super(othello, player);
     }
+
 	public Move getMove() {
         int dimension = this.othello.getBoard().getDimension();
         int maxTokens = -1;

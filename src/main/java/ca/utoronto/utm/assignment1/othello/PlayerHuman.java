@@ -5,24 +5,20 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * TODO: Document this class and make minimal changes as necessary.
+ * This class represents a Human Player of an othello game
  * 
  * @author arnold
  *
  */
-public class PlayerHuman {
+public class PlayerHuman extends Player {
 	
 	private static final String INVALID_INPUT_MESSAGE = "Invalid number, please enter 1-8";
 	private static final String IO_ERROR_MESSAGE = "I/O Error";
 	private static BufferedReader stdin = new BufferedReader(new InputStreamReader(System.in));
 
-	private Othello othello;
-	private char player;
 
 	public PlayerHuman(Othello othello, char player) {
-		
-		this.othello = othello;
-		this.player = player;
+        super(othello, player); // calls the initializer in the parent player class
 	}
 
 	public Move getMove() {

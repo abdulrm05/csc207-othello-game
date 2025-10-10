@@ -7,14 +7,11 @@ package ca.utoronto.utm.assignment1.othello;
  * @author arnold
  *
  */
-public class OthelloControllerHumanVSGreedy extends OthelloControllerHumanVSHuman {
+public class OthelloControllerHumanVSGreedy extends OthelloControllerPlayerVSPlayer {
 
-    PlayerGreedy player2;
-
-    public OthelloControllerHumanVSGreedy() {
-        this.othello = new Othello();
-        this.player1 = new PlayerHuman(this.othello, OthelloBoard.P1);
-        this.player2 = new PlayerGreedy(this.othello, OthelloBoard.P2);
+    protected void setPlayers() {
+        this.player1 = new PlayerHuman(othello, OthelloBoard.P1);
+        this.player2 = new PlayerGreedy(othello, OthelloBoard.P2);
     }
 	/**
 	 * Run main to play a Human (P1) against the computer P2. 
