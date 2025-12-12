@@ -1,6 +1,6 @@
 # ♟️ Othello (Console) – Java Game (CSC207)
 
-A fully playable console-based Othello (Reversi) game implemented in Java for CSC207 at the University of Toronto Mississauga
+A fully playable console-based Othello (Reversi) game implemented in Java for CSC207 at the University of Toronto Mississauga.
 This project demonstrates clean object-oriented design, proper game logic, and automated testing.
 
 ---
